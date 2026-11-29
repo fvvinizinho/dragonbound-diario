@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário DragonBound</title><meta name="description" content="Diário de partidas DragonBound de Vini e RD.">
+<meta name="theme-color" content="#1B1433"><meta name="author" content="Vinicius Fagundes Vasconcelos (vinizinho97)">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="tema.css"><link rel="stylesheet" href="componentes.css"></head>
+<body>
+<header><h1>🐉 Diário DragonBound</h1>
+<div class="ctl"><select id="perfil" aria-label="Quem está registrando"></select>
+<button id="tema" class="sec" aria-label="Alternar tema claro/escuro">◐</button>
+<button id="sair" class="sec" hidden>Sair</button></div></header>
+<main>
+<section id="login" class="card"><h2>Entrar</h2><p>Use a conta Google compartilhada.</p>
+<button id="entrar">Entrar com Google</button><p id="msg-login" role="status"></p></section>
+<div id="app" hidden>
+<section id="saldo" class="cols" aria-label="Saldo total"></section>
+<nav id="abas" aria-label="Seções">
+<button data-aba="partida">Partida</button><button data-aba="gastos">Gastos</button><button data-aba="desejos">Desejos</button><button data-aba="resumo">Resumo</button><button data-aba="sobre">Sobre</button></nav>
+<section id="aba-partida" class="aba"></section><section id="aba-gastos" class="aba"></section>
+<section id="aba-desejos" class="aba"></section><section id="aba-resumo" class="aba"></section>
+<section id="aba-sobre" class="aba"></section>
+</div></main>
+<footer>Feito por Vinicius Fagundes Vasconcelos (vinizinho97) · <a href="https://beacons.ai/fv.vinizinho" target="_blank" rel="noopener">Beacons</a> · <a href="https://youtube.com/@vinizinho97" target="_blank" rel="noopener">YouTube</a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script></body></html>
