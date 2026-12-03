@@ -8,6 +8,7 @@ Painel pessoal compartilhado para registrar partidas, saldos, gastos, desejos e 
 - Histórico, resumo por período, exportação CSV e backup JSON.
 - Lista de desejos e histórico de gastos.
 - Biblioteca compartilhada de itens, categorias, preços, atributos, conjuntos e estado de posse.
+- Biblioteca de replays DragonBound: cadastro de links oficiais, vínculo opcional com partidas, edição, remoção e prevenção de duplicatas. Os replays podem ser avulsos e entram no backup JSON.
 - Interface responsiva, tema claro/escuro, navegação por abas e instalação como PWA.
 
 ## Configuração
