@@ -1,5 +1,5 @@
 import {store,setAtual,add,del} from './db.js';
-import {J,$,$,fmt,num,dt,dur,esc,toast} from './ui.js';
+import {J,$,$$,fmt,num,dt,dur,esc,toast} from './ui.js';
 import {resultado} from './calc.js';
 const M=['gold','gp','cash'];
 const vazio=()=>({ini:{},fin:{},eventos:[]});
