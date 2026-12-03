@@ -1,7 +1,7 @@
 import {store,setAtual,add,del,put} from './db.js';
 import {J,$,$$,fmt,num,dt,dur,esc,toast} from './ui.js';
 import {resultado} from './calc.js';
-const M=['gold','gp','cash'],PLAYER_STATS=['Ataque','Defesa','Vida','Velocidade','Delay','Dig'];
+const M=['gold','gp','cash'],PLAYER_STATS=['Ataque','Defesa','Vida','Velocidade / Delay','Delay de item','Dig'];
 const vazio=()=>({ini:{},fin:{},travas:{},eventos:[],updatedAt:0});let rascunho=null,fila=Promise.resolve();
 const draftKey='dragonbound-diario-sessao-v2';
 const lerRascunho=()=>{try{const x=JSON.parse(localStorage.getItem(draftKey)||'null');return x&&typeof x==='object'?x:null}catch{return null}};
