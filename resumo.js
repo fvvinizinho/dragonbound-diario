@@ -31,5 +31,5 @@ export function renderResumo(){
  const c=$('#cfg');if(c&&document.activeElement?.form!==c){c.matar.value=store.regras.matar;c.suicidio.value=store.regras.suicidio}
 }
 export function renderSaldo(){
- $('#saldo').innerHTML=J.map(j=>{const s=saldoAtual(store,j.id);return `<article class="card col" style="--cj:${j.cor}"><h3>${j.nome}</h3>${s?`<div class="num">${fmt(s.gold)} <small>Gold</small></div><div>${fmt(s.gp)} GP · ${fmt(s.cash)} Cash</div>`:'<p class="mini">Salve uma sessão para calcular o saldo.</p>'}</article>`}).join('');
+ $('#saldo').innerHTML=J.map(j=>{const s=saldoAtual(store,j.id);return `<article class="card col" style="--cj:${j.cor}"><div class="balance-player"><img src="assets/${j.id}-avatar.svg" alt="Avatar de ${j.nome}" loading="lazy"><h3>${j.nome}</h3></div>${s?`<div class="num">${fmt(s.gold)} <small>Gold</small></div><div>${fmt(s.gp)} GP · ${fmt(s.cash)} Cash</div>`:'<p class="mini">Salve uma sessão para calcular o saldo.</p>'}</article>`}).join('');
 }

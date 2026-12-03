@@ -31,3 +31,16 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
 .welcome-avatars img{width:48px;height:56px;object-fit:contain}
 .welcome-avatars b{font-size:.9rem}
 @media(max-width:600px){.duo-avatars{justify-content:center}.welcome-avatars{gap:8px}.welcome-avatars img{width:40px;height:48px}}
+
+/* Componentes interativos desta atualização */
+.player-avatar{width:64px;height:72px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 5px 12px #0003)}
+.player-stats{margin:1rem 0;padding:.8rem;border-radius:14px;background:var(--surf2);border:1px solid var(--line)}
+.player-stats h4{margin:.1rem 0 .5rem;color:var(--cj)}
+.history-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;width:100%;text-align:left;min-height:62px}
+.history-delete{font-size:.75rem;padding:.45rem .6rem}
+.wish-copy{min-width:0;flex:1}.wish-title{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.wish-status{display:inline-block;border-radius:99px;padding:.15rem .5rem;background:color-mix(in srgb,var(--cyan) 14%,var(--surf));color:var(--cyan);font-size:.7rem;font-weight:700}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.balance-player{display:flex;align-items:center;gap:.7rem}.balance-player img{width:50px;height:56px;object-fit:contain}
+@media(max-width:600px){.player-avatar{width:52px;height:60px}.history-entry{grid-template-columns:minmax(0,1fr) auto}.history-row{flex-direction:column;align-items:flex-start;gap:.2rem}.history-row>span:last-child{font-size:.72rem}}
