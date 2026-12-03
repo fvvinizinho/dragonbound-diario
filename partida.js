@@ -7,7 +7,7 @@ const draftKey='dragonbound-diario-sessao-v2';
 const partidaMaisRecente=()=>store.partidas.slice().sort((a,b)=>(b.fim||0)-(a.fim||0))[0]||null;
 function preencherSaldoHerdado(a){
  if(a.inicio||a.fim)return a;
- const anterior=partidaMaisRecente();if(!anterior?.fin)return a;
+ const anterior=partidaMaisRecente();if(!anterior?.fin)return a;if(a.origemIni&&anterior.id&&a.origemIni!==anterior.id)return a;
  const temSaldo=J.some(j=>M.some(m=>a.ini?.[j.id]?.[m]!=null));
  if(temSaldo&&!a.origemIni)return a;
  a.ini??={};
@@ -37,7 +37,7 @@ export function initPartida(){
  $('#p-min').onchange=e=>{const a=cur();a.minManual=num(e.target.value);salvarAtual(a)};
  $('#p-desc').onclick=()=>{if(confirm('Descartar a sessão em andamento?')){rascunho=null;salvarAtual(vazio())}};
  $('#p-salvar').onclick=async()=>{const a=cur();if(!a.inicio||!a.fim)return toast('Marque início e encerramento.');if(J.some(j=>M.some(m=>a.ini[j.id]?.[m]==null||a.fin[j.id]?.[m]==null)))return toast('Preencha todos os saldos iniciais e finais.');const min=a.minManual??Math.max(0,Math.round((a.fim-a.inicio)/60000)),res={};J.forEach(j=>res[j.id]=resultado(store,a,j.id));const saved=await add('partidas',{inicio:a.inicio,fim:a.fim,min,ini:a.ini,fin:a.fin,eventos:a.eventos,res,regras:store.regras});
- const proxima=preencherSaldoHerdado({...vazio(),ini:structuredClone(a.fin),origemIni:saved.id});
+ const proxima={...vazio(),ini:structuredClone(a.fin),origemIni:saved.id};
  J.forEach(j=>M.forEach(m=>{const v=Number(proxima.ini?.[j.id]?.[m]);if(Number.isFinite(v))proxima.ini[j.id][m]=v-gastosEntre(store.gastos,j.id,m,Number(a.fim)+1,Infinity)}));
  await salvarAtual(proxima);toast('Sessão salva. Os saldos finais foram transferidos para a próxima partida, descontando gastos posteriores.')};
  root.addEventListener('click',async e=>{const view=e.target.closest('[data-view]'),remove=e.target.closest('[data-del]');if(view){const p=store.partidas.find(x=>x.id===view.dataset.view);if(p)showDetail(p);return}if(remove&&confirm('Apagar esta sessão do histórico?'))await del('partidas',remove.dataset.del)});
