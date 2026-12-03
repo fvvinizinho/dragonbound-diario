@@ -23,3 +23,11 @@ table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;
 [hidden]{display:none!important}
 @media(max-width:640px){.topbar{padding:.65rem .8rem}.brand small{font-size:.55rem}.profile-label{font-size:0}.profile-label select{font-size:.8rem}.welcome{display:block}.welcome-chip{display:inline-block;margin-top:1rem}.catalog-tools{grid-template-columns:1fr}.item{align-items:flex-start}.item .actions{justify-content:flex-end}main{padding:.8rem}.tabs{margin-left:-.2rem;margin-right:-.2rem}.card{padding:.9rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Avatares dos jogadores */
+.duo-avatars,.welcome-avatars{display:flex;align-items:center;gap:14px;margin:18px 0}
+.duo-avatars img{width:clamp(90px,22vw,150px);height:auto;filter:drop-shadow(0 8px 18px #0005)}
+.welcome-avatars>div{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border:1px solid var(--line, #ffffff20);border-radius:999px;background:var(--surface, #ffffff0a)}
+.welcome-avatars img{width:48px;height:56px;object-fit:contain}
+.welcome-avatars b{font-size:.9rem}
+@media(max-width:600px){.duo-avatars{justify-content:center}.welcome-avatars{gap:8px}.welcome-avatars img{width:40px;height:48px}}
