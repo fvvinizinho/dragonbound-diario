@@ -153,6 +153,8 @@ A lista abaixo segue a taxonomia OWASP Top 10:2025. Ela é uma referência de pr
 
 ## 5. Riscos específicos de uso de inteligência artificial no desenvolvimento
 
+**Atualização de referência:** em dezembro de 2026, o projeto OWASP indica como versão atual o GenAI LLM Top 10 2026; a lista de 2025 é uma edição anterior. O relatório considera os riscos persistentes descritos pelo projeto, como prompt injection, tratamento inseguro de saídas, cadeia de suprimentos, divulgação de informações sensíveis e autonomia excessiva.
+
 O uso de IA não cria automaticamente uma vulnerabilidade, mas acelera a produção de código e pode introduzir erros convincentes que passam despercebidos. O modelo deve ser tratado como colaborador não confiável, não como autoridade de segurança.
 
 ### IA-01 — Prompt injection em conteúdo de repositório, issue, README ou página
@@ -272,7 +274,8 @@ Os cenários abaixo descrevem impacto para priorizar defesa, sem instruções op
 - OWASP A01:2025 — Broken Access Control: https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
 - OWASP A02:2025 — Security Misconfiguration: https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
 - OWASP A03:2025 — Software Supply Chain Failures: https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/
-- OWASP Top 10 for LLM Applications: https://owasp.org/projects/top-10-for-large-language-model-applications
+- OWASP GenAI Security Project — LLM Top 10 2026 (versão atual): https://genai.owasp.org/llm-top-10/
+- OWASP GenAI LLM Top 10 — repositório canônico: https://github.com/OWASP/GenAI-LLM-Top10
 - Firebase — Corrigir regras inseguras: https://firebase.google.com/docs/firestore/security/insecure-rules?hl=pt-BR
 - Firebase — Condições e validação de regras: https://firebase.google.com/docs/firestore/security/rules-conditions
 - Firebase — Controle de acesso a campos: https://firebase.google.com/docs/firestore/security/rules-fields?hl=pt-BR
