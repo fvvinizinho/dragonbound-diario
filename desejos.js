@@ -1,17 +1,9 @@
 import {store,add,del} from './db.js';
 import {J,$,fmt,num,esc,jn,jid,campo,TIPOS,DURS,perfil,toast} from './ui.js';
 export function initDesejos(){
-  $('#aba-desejos').innerHTML=`<form id="d-form" class="card">${campo('nome','Nome')}${campo('tipo','Tipo','select',TIPOS)}${campo('preco','Preço','number')}${campo('moeda','Moeda','select',['Gold','Cash'])}${campo('duracao','Duração','select',DURS)}${campo('pagina','Página da loja')}${campo('status','Status (texto livre)')}${campo('motivo','Motivo')}${campo('prioridade','Prioridade','select',['Alta','Média','Baixa'])}${campo('quem','Quem quer','select',J.map(j=>j.nome))}<button>Adicionar à lista</button></form><div class="card" id="d-lista"></div>`;
-  const f=$('#d-form'),sel=()=>{f.quem.value=J.find(j=>j.id===perfil())?.nome};sel();$('#perfil').addEventListener('change',sel);
-  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));if(!d.nome)return toast('Informe o nome.');
-    await add('desejos',{...d,preco:num(d.preco)||0,quem:jid(d.quem)});f.reset();sel();toast('Adicionado.')};
-  $('#d-lista').onclick=async e=>{
-    const b=e.target.closest('button');if(!b)return;const d=store.desejos.find(x=>x.id===b.dataset.id);if(!d)return;
-    if(b.dataset.a==='del'){if(confirm('Remover da lista?'))del('desejos',d.id);return}
-    await add('gastos',{nome:d.nome,tipo:d.tipo,preco:d.preco,moeda:d.moeda,duracao:d.duracao,quem:d.quem,quando:Date.now(),status:d.status||'',obs:'Comprado via lista de desejos'});
-    await del('desejos',d.id);toast('Movido para Gastos e abatido do saldo.');
-  };
+  $('#aba-desejos').innerHTML=`<div class="section-intro"><div><h2>Lista de desejos</h2><p>Itens que vocês querem conquistar.</p></div></div><form id="d-form" class="card form-grid">${campo('nome','Nome do item')}${campo('tipo','Categoria','select',TIPOS)}${campo('preco','Preço','number')}${campo('moeda','Moeda','select',['Gold','Cash'])}${campo('duracao','Duração','select',DURS)}${campo('status','Status','select',['Quero comprar','Em busca','Reservado'])}${campo('motivo','Observação')}${campo('prioridade','Prioridade','select',['Alta','Média','Baixa'])}${campo('quem','Quem quer','select',J.map(j=>j.nome))}<button>＋ Adicionar desejo</button></form><div class="card" id="d-lista"></div>`;
+  const f=$('#d-form'),sel=()=>{f.quem.value=J.find(j=>j.id===perfil())?.nome};sel();document.addEventListener('perfilchange',sel);
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));if(!d.nome.trim())return toast('Informe o nome do item.');await add('desejos',{...d,nome:d.nome.trim(),preco:num(d.preco)||0,quem:jid(d.quem)});f.reset();sel();toast('Desejo adicionado.')};
+  $('#d-lista').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=store.desejos.find(x=>x.id===b.dataset.id);if(!d)return;if(b.dataset.a==='del'){if(confirm('Remover da lista?'))await del('desejos',d.id);return}if(b.dataset.a==='buy'){await add('gastos',{nome:d.nome,tipo:d.tipo,preco:d.preco,moeda:d.moeda,duracao:d.duracao,quem:d.quem,quando:Date.now(),status:'Comprado',obs:'Movido da lista de desejos'});await del('desejos',d.id);toast('Compra registrada nos gastos.')}};
 }
-export function renderDesejos(){
-  $('#d-lista').innerHTML=store.desejos.map(d=>`<div class="item tag" style="--cj:${J.find(j=>j.id===d.quem)?.cor}"><div><b>${esc(d.nome)}</b> · ${esc(d.tipo)} · ${esc(d.duracao)}<br><span class="mini">${jn(d.quem)} · ${fmt(d.preco)} ${d.moeda} · Prioridade ${esc(d.prioridade)}${d.pagina?' · Loja: '+esc(d.pagina):''}${d.status?' · '+esc(d.status):''}${d.motivo?' · '+esc(d.motivo):''}</span></div><div><button data-a="buy" data-id="${d.id}">Comprei</button> <button class="sec" data-a="del" data-id="${d.id}" aria-label="Remover">✕</button></div></div>`).join('')||'<p class="mini">Lista vazia.</p>';
-}
+export function renderDesejos(){const el=$('#d-lista');if(!el)return;el.innerHTML=store.desejos.map(d=>`<div class="item tag" style="--cj:${J.find(j=>j.id===d.quem)?.cor}"><div><b>${esc(d.nome)}</b> · ${esc(d.tipo)}<br><span class="mini">${jn(d.quem)} · ${fmt(d.preco)} ${esc(d.moeda)} · ${esc(d.duracao)} · ${esc(d.prioridade)} ${d.status?'· '+esc(d.status):''} ${d.motivo?'· '+esc(d.motivo):''}</span></div><div class="actions"><button data-a="buy" data-id="${esc(d.id)}">Comprei</button><button class="sec" data-a="del" data-id="${esc(d.id)}" aria-label="Remover">✕</button></div></div>`).join('')||'<p class="mini">Sua lista está vazia.</p>'}
