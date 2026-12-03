@@ -7,7 +7,7 @@ import {renderGastos} from './gastos.js';
 import {initDesejos,renderDesejos} from './desejos.js';
 import {initItens,renderItens} from './itens.js';
 import {initResumo,renderResumo,renderSaldo} from './resumo.js';
-initTema();initPerfil();initTutoriais();let pronto=false;
+initTema();initPerfil();let pronto=false;
 const render=()=>{if(!pronto)return;renderSaldo();renderPartida();renderGastos();renderDesejos();renderItens();renderResumo()};
 bus.addEventListener('change',render);bus.addEventListener('erro',e=>toast(e.detail?.code==='permission-denied'?'Acesso negado pelas regras do Firebase.':'Falha ao sincronizar. Verifique a conexão e as regras do Firestore.'));
 $('#entrar').onclick=()=>entrar().catch(e=>{console.error(e);$('#msg-login').textContent='Não foi possível entrar. Verifique a conta Google autorizada e a configuração Firebase.'});$('#sair').onclick=()=>sair().catch(console.error);
