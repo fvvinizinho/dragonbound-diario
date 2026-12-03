@@ -2,6 +2,7 @@ import {startWatch,stopWatch,bus} from './db.js';
 import {entrar,sair,onUser} from './auth.js';
 import {$,initNav,initTema,initPerfil,toast} from './ui.js';
 import {initPartida,renderPartida} from './partida.js';
+import {initTutoriais} from './tutoriais.js';
 import {renderGastos} from './gastos.js';
 import {initDesejos,renderDesejos} from './desejos.js';
 import {initItens,renderItens} from './itens.js';
