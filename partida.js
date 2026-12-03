@@ -1,5 +1,5 @@
 import {store,setAtual,add,del} from './db.js';
-import {J,$,$$,fmt,num,dt,dur,toast} from './ui.js';
+import {J,$,$,fmt,num,dt,dur,esc,toast} from './ui.js';
 import {resultado} from './calc.js';
 const M=['gold','gp','cash'];
 const vazio=()=>({ini:{},fin:{},eventos:[]});
@@ -26,5 +26,5 @@ export function renderPartida(){
   $$('[data-k]').forEach(i=>{if(document.activeElement===i)return;const[k,j,m]=i.dataset.k.split('.');i.value=a[k]?.[j]?.[m]==null?'':fmt(a[k][j][m])});
   const m=$('#p-min');if(document.activeElement!==m)m.value=a.minManual??(a.inicio&&a.fim?Math.round((a.fim-a.inicio)/60000):'');
   J.forEach(j=>{const e=(a.eventos||[]).filter(x=>x.j===j.id);$('#ev-'+j.id).textContent=`Abates em aliado: ${e.filter(x=>x.t==='aliado').length} · Suicídios: ${e.filter(x=>x.t==='suicidio').length}`});
-  $('#p-hist').innerHTML=store.partidas.slice(0,20).map(p=>`<div class="item"><div>${dt(p.inicio)} · ${dur(p.min)}<br><span class="mini">${J.map(j=>`${j.curto}: ${fmt(p.res?.[j.id]?.gold)} Gold`).join(' · ')}</span></div><button class="sec" data-del="${p.id}" aria-label="Apagar sessão">✕</button></div>`).join('')||'<p class="mini">Nenhuma sessão salva.</p>';
+  $('#p-hist').innerHTML=store.partidas.slice(0,20).map(p=>`<div class="item"><div>${dt(p.inicio)} · ${dur(p.min)}<br><span class="mini">${J.map(j=>`${j.curto}: ${fmt(p.res?.[j.id]?.gold)} Gold`).join(' · ')}</span></div><button class="sec" data-del="${esc(p.id)}" aria-label="Apagar sessão">✕</button></div>`).join('')||'<p class="mini">Nenhuma sessão salva.</p>';
 }
