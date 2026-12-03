@@ -4,7 +4,7 @@ import {resultado} from './calc.js';
 const M=['gold','gp','cash'];
 const vazio=()=>({ini:{},fin:{},eventos:[]});
 let rascunho=null, fila=Promise.resolve();
-const salvarAtual=a=>{rascunho=structuredClone(a);fila=fila.then(()=>setAtual(rascunho)).catch(e=>{console.error(e);toast('Falha ao salvar a sessão. Mantenha esta tela aberta e tente novamente.')});return fila};
+const salvarAtual=a=>{const snapshot=structuredClone(a);rascunho=snapshot;fila=fila.then(()=>setAtual(snapshot)).catch(e=>{console.error(e);toast('Falha ao salvar a sessão. Mantenha esta tela aberta e tente novamente.')});return fila};
 const cur=()=>{const a=structuredClone(rascunho??store.atual??vazio());a.ini??={};a.fin??={};a.eventos??=[];return a};
 const grupo=(k,j,l)=>`<fieldset><legend>${l}</legend>${M.map(m=>`<label>${m.toUpperCase()}<input type="text" inputmode="numeric" autocomplete="off" data-integer data-k="${k}.${j.id}.${m}" placeholder="0"></label>`).join('')}</fieldset>`;
 export function initPartida(){
