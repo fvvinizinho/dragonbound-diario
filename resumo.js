@@ -7,7 +7,7 @@ const csv=(nome,linhas)=>baixar(nome,'\ufeff'+linhas.map(l=>l.map(c=>`"${String(
 const MAX_BACKUP=5*1024*1024,MAX_ROWS=5000;
 function validateBackup(d){
  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Estrutura JSON inválida.');
- for(const c of ['partidas','gastos','desejos','itens']){if(d[c]!==undefined&&(!Array.isArray(d[c])||d[c].length>MAX_ROWS))throw Error('Lista inválida ou muito grande: '+c);for(const row of d[c]||[]){if(!row||typeof row!=='object'||!safeId(row.id))throw Error('Registro com identificador inválido em '+c);}}
+ for(const c of ['partidas','gastos','desejos','itens','replays']){if(d[c]!==undefined&&(!Array.isArray(d[c])||d[c].length>MAX_ROWS))throw Error('Lista inválida ou muito grande: '+c);for(const row of d[c]||[]){if(!row||typeof row!=='object'||!safeId(row.id))throw Error('Registro com identificador inválido em '+c);}}
  if(d.regras&&(!Number.isFinite(Number(d.regras.matar))||!Number.isFinite(Number(d.regras.suicidio))||Number(d.regras.matar)<0||Number(d.regras.suicidio)<0))throw Error('Regras inválidas.');
  return true;
 }
@@ -20,7 +20,7 @@ export function initResumo(){
  const R=()=>store.partidas.filter(p=>iso(p.inicio)>=$('#r-de').value&&iso(p.inicio)<=$('#r-ate').value);
  $('#x-csv').onclick=()=>csv('partidas.csv',[['inicio','fim','minutos','jogador','gold_farmado','gp_farmado','cash_farmado','perdas_gold','gastos_gold','gastos_cash'],...R().flatMap(p=>J.map(j=>{const r=p.res?.[j.id]||{};return[new Date(p.inicio).toISOString(),new Date(p.fim).toISOString(),p.min,j.nome,r.gold,r.gp,r.cash,r.perdas,r.gastoG,r.gastoC]}))]);
  $('#x-csvg').onclick=()=>csv('gastos.csv',[['data','jogador','item','tipo','duracao','preco','moeda','status','obs'],...store.gastos.map(g=>[new Date(g.quando).toISOString(),jn(g.quem),g.nome,g.tipo,g.duracao,g.preco,g.moeda,g.status,g.obs])]);
- $('#x-json').onclick=()=>baixar('backup-dragonbound.json',JSON.stringify({versao:2,exportadoEm:new Date().toISOString(),partidas:store.partidas,gastos:store.gastos,desejos:store.desejos,itens:store.itens,regras:store.regras},null,2),'application/json');
+ $('#x-json').onclick=()=>baixar('backup-dragonbound.json',JSON.stringify({versao:2,exportadoEm:new Date().toISOString(),partidas:store.partidas,gastos:store.gastos,desejos:store.desejos,itens:store.itens,replays:store.replays,regras:store.regras},null,2),'application/json');
  $('#x-imp').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>MAX_BACKUP)throw Error('O arquivo excede 5 MB.');const d=JSON.parse(await file.text());validateBackup(d);if(!confirm('Os registros com o mesmo ID serão atualizados. Registros novos serão adicionados. Deseja continuar?'))return;const jobs=[];for(const c of ['partidas','gastos','desejos','itens'])for(const {id,...x} of d[c]||[])jobs.push(put(c,id,x));await Promise.all(jobs);if(d.regras)await setRegras(d.regras);toast('Backup importado e sincronizado.')}catch(err){console.error(err);toast(err.message||'Arquivo inválido. Nenhum dado foi importado.')}finally{e.target.value=''}};
 }
 export function renderResumo(){
