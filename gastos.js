@@ -1,7 +1,15 @@
 import {store,add,del} from './db.js';
 import {J,$,fmt,num,dt,esc,jn,jid,campo,TIPOS,DURS,agoraLocal,perfil,toast} from './ui.js';
 const STATS=['Ataque','Defesa','Vida','Velocidade / Delay','Delay de item','Dig'];
-const camposStats=(d={})=>STATS.map((s,i)=>`<label>${s}<input name="stat${i}" type="number" step="1" value="${d[s]??''}" placeholder="0"></label>`).join('');
+const STATS_HELP={
+ 'Ataque':'Aumenta o dano causado pelos seus disparos ao atingir o adversário.',
+ 'Defesa':'Aumenta a resistência do seu mobile aos ataques recebidos.',
+ 'Vida':'Aumenta os pontos de vida (HP) do seu mobile.',
+ 'Velocidade / Delay':'Reduz o delay dos disparos. Quanto maior o atributo, menor o tempo de espera e maior a chance de jogar antes.',
+ 'Delay de item':'Reduz o delay gerado ao usar itens como Dual, Dual+ e Teleport.',
+ 'Dig':'Aumenta o tamanho do buraco/área escavada no terreno quando seu disparo atinge o mapa.'
+};
+const camposStats=(d={})=>STATS.map((s,i)=>`<label>${s}<input name="stat${i}" type="number" step="1" value="${d[s]??''}" placeholder="0"><small class="mini stats-help">${STATS_HELP[s]}</small></label>`).join('');
 const lerStats=d=>Object.fromEntries(STATS.map((s,i)=>[s,num(d['stat'+i])]).filter(([,v])=>v!=null));
 export function initGastos(){
   $('#aba-gastos').innerHTML=`<div class="section-intro"><div><h2>Gastos</h2><p>Compras e movimentações de Gold e Cash.</p></div></div><form id="g-form" class="card form-grid">${campo('nome','Nome do item')}${campo('tipo','Categoria','select',TIPOS)}${campo('preco','Preço','number')}${campo('moeda','Moeda','select',['Gold','Cash'])}${campo('duracao','Duração','select',DURS)}${campo('quem','Quem comprou','select',J.map(j=>j.nome))}${campo('quando','Data e hora','datetime-local')}${campo('status','Status','select',['Comprado','Presente','Outro'])}<h3 class="stats-heading">Atributos do item (opcional)</h3>${camposStats()}<button>＋ Registrar gasto</button></form><div class="card" id="g-lista"></div>`;
