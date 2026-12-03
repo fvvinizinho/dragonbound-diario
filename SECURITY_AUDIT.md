@@ -55,7 +55,64 @@ Ambos entram pela mesma identidade Google. Qualquer comprometimento dessa conta 
 
 O histórico de `partida.js` montava HTML com `p.id` interpolado diretamente no atributo `data-del`. IDs normais do Firestore são gerados pelo serviço, mas importação e dados não confiáveis exigem defesa em profundidade.
 
-**Correção aplicada nesta branch:** importar `esc` de `ui.js` e escapar o ID no atributo HTML do histórico.  
+**Correções aplicadas nesta branch:** importar `esc` de `ui.js` e escapar o ID no atributo HTML do histórico; corrigir também um import duplicado de `# Relatório de auditoria de segurança — DragonBound Diário
+
+**Data da revisão:** 03/12/2026  
+**Repositório:** `fvvinizinho/dragonbound-diario`  
+**Branch avaliada:** `security/experience-redesign-2026-12`  
+**Escopo:** revisão estática do código-fonte, arquitetura Firebase/GitHub, riscos de aplicações web e riscos introduzidos por desenvolvimento assistido por IA.
+
+> **Limite da auditoria:** isto não é um pentest de produção. Não houve acesso administrativo ao projeto Firebase, inspeção das regras efetivamente implantadas, teste autenticado contra o banco de produção, varredura dinâmica, teste de carga, revisão de logs ou validação em dispositivos reais. Não há evidência nesta revisão de invasão ocorrida. Os achados abaixo distinguem problemas visíveis no código de hipóteses que precisam de confirmação.
+
+## 1. Resumo executivo
+
+O projeto é uma aplicação estática (HTML/CSS/JavaScript) que usa Firebase Authentication e Cloud Firestore. O código cliente e a configuração Firebase são públicos por natureza; a segurança dos dados depende principalmente de Authentication, Firestore Security Rules, configuração do projeto, segurança da conta Google e controles de integridade do repositório.
+
+**Prioridades mais altas:**
+1. Confirmar e endurecer as regras Firestore efetivamente implantadas. A regra versionada concede leitura e escrita completas a qualquer documento para uma única conta autenticada e verificada; não valida coleção, campos, tipos ou valores.
+2. Proteger a conta Google compartilhada. Ela é o principal ponto único de comprometimento: qualquer pessoa que obtenha acesso à conta pode atuar como o usuário autorizado.
+3. Corrigir todos os contextos de saída HTML. O histórico de partidas usava ID de documento diretamente em atributo HTML; esta branch agora escapa esse ID, mas é necessário revisar outros templates e importações.
+4. Tornar importação de backup transacional do ponto de vista da aplicação: validar integralmente antes de gravar, validar esquema e limitar operações. A validação atual é parcial e `Promise.all` pode resultar em importação incompleta.
+5. Corrigir o fluxo de gravação da sessão para evitar excesso de gravações e perda de rascunho quando o navegador suspende ou encerra a aba.
+6. Adotar monitoramento automatizado do repositório: secret scanning/push protection, Dependabot e code scanning quando disponíveis.
+
+**Situação observada:** a branch de segurança está aberta em PR #1, separada de `main`. A branch contém 15 commits e 14 arquivos alterados; o PR está aberto e ainda não foi mesclado. Nenhuma implantação Firebase foi realizada por esta auditoria.
+
+## 2. Arquitetura e fronteiras de confiança
+
+- **Cliente:** `index.html`, `app.js`, módulos JavaScript e CSS. O navegador do usuário controla todo o código executado no cliente; verificações apenas na interface podem ser contornadas.
+- **Identidade:** Firebase Authentication com Google. O código da branch restringe a interface ao e-mail configurado e a e-mail verificado.
+- **Dados:** Firestore nas coleções `partidas`, `gastos`, `desejos`, `itens`, além dos documentos `estado/atual` e `config/regras`.
+- **Hospedagem:** GitHub Pages/host estático. Código-fonte público não significa, por si só, que os dados Firestore estejam públicos; isso depende das regras do banco.
+- **Conta compartilhada:** Vini e RD usam a mesma conta Google. Isso é uma decisão funcional válida, mas elimina a separação de identidade/auditoria entre os dois. A segurança da conta protege os dois perfis.
+
+## 3. Achados específicos no código
+
+### DB-01 — Regras Firestore sem validação por coleção ou esquema
+**Severidade potencial: CRÍTICA se regras permissivas forem publicadas; ALTA como risco de integridade.**  
+**Status: confirmado no arquivo versionado; estado de produção não verificado.**
+
+O arquivo `firestore.rules` usa um match genérico para qualquer documento e permite `read, write` se a requisição estiver autenticada com o e-mail configurado e verificado. Isso não restringe quais documentos podem ser lidos ou alterados, nem impede campos extras, tipos errados, números negativos/absurdos, documentos gigantes ou alterações em documentos de configuração.
+
+**Impacto possível:** destruição ou adulteração de histórico, alteração de regras do cálculo, inserção de dados malformados, consumo indevido de cota e perda de integridade. Um invasor precisaria primeiro obter a identidade autorizada ou explorar outro caminho de acesso; o arquivo não prova que o banco esteja publicamente acessível.
+
+**Correção recomendada:** regras explícitas por coleção/documento; allowlist de campos; validação de tipos, limites e campos obrigatórios; restrições específicas para `estado/atual` e `config/regras`; testes positivos e negativos no Firebase Emulator. Preservar documentos legados exige exportar/inspecionar amostras antes de aplicar regras estritas.
+
+### DB-02 — Conta Google compartilhada como ponto único de falha
+**Severidade: ALTA.**  
+**Status: confirmado pelo modelo de uso informado pelo proprietário.**
+
+Ambos entram pela mesma identidade Google. Qualquer comprometimento dessa conta — phishing, reutilização de senha, sessão roubada, dispositivo desbloqueado, recuperação de conta comprometida ou aplicativo OAuth malicioso — dá ao atacante a mesma permissão que a aplicação reconhece.
+
+**Correção recomendada:** senha exclusiva e longa, passkey ou autenticação em duas etapas, revisar dispositivos/sessões ativos, revisar apps de terceiros e métodos de recuperação, manter bloqueio de tela e não compartilhar códigos de autenticação. Considerar duas contas individuais no futuro caso queiram histórico de autoria separado; não é requisito para manter o modelo atual.
+
+### DB-03 — Injeção de HTML por ID de documento no histórico de partidas
+**Severidade: MÉDIA/ALTA dependendo da origem do ID.**  
+**Status: caminho de saída corrigido nesta branch; ainda requer teste.**
+
+O histórico de `partida.js` montava HTML com `p.id` interpolado diretamente no atributo `data-del`. IDs normais do Firestore são gerados pelo serviço, mas importação e dados não confiáveis exigem defesa em profundidade.
+
+ que impedia a análise/carregamento correto do módulo de partidas.  
 **Validação pendente:** revisar os demais templates, testar strings contendo aspas, sinais de menor/maior, ampersand e payloads inertes em todos os campos renderizados. Preferir DOM APIs e `textContent` sempre que possível.
 
 ### DB-04 — Importação JSON com validação parcial e gravação não atômica
