@@ -1,5 +1,5 @@
 import {store,add,put,del} from './db.js';
-import {$,fmt,dt,esc,toast} from './ui.js';
+import {$,dt,esc,toast} from './ui.js';
 
 const normalizarUrl=value=>{
   let u;
