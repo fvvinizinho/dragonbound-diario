@@ -5,8 +5,8 @@ const normalizarUrl=value=>{
   let u;
   try{u=new URL(String(value||'').trim())}catch{return null}
   if(u.protocol!=='https:'||u.hostname!=='dragonbound.net'||u.username||u.password)return null;
-  if(!/^\\/r\\/[A-Za-z0-9_-]+\\/?$/.test(u.pathname))return null;
-  return 'https://dragonbound.net'+u.pathname.replace(/\\/$/,'');
+  if(!/^\/r\/[A-Za-z0-9_-]+\/?$/.test(u.pathname))return null;
+  return 'https://dragonbound.net'+u.pathname.replace(/\/$/,'');
 };
 const partidaLabel=p=>`${dt(p.inicio)} · ${p.min??0} min`;
 const opcoesPartidas=selected=>'<option value="">Avulso — sem partida vinculada</option>'+store.partidas.map(p=>`<option value="${esc(p.id)}" ${p.id===selected?'selected':''}>${esc(partidaLabel(p))}</option>`).join('');
