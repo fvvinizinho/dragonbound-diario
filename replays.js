@@ -53,6 +53,7 @@ export function initReplays(){
 }
 export function renderReplays(){
  const list=$('#rp-lista');if(!list)return;
+ const select=$('#rp-form select[name="partidaId"]');if(select){const selected=select.value;select.innerHTML=opcoesPartidas(selected)}
  const partidas=new Map(store.partidas.map(p=>[p.id,p]));
  $('#rp-count').textContent=`${store.replays.length} salvo(s)`;
  const html=store.replays.map(r=>{
