@@ -1,5 +1,5 @@
 import {store,setAtual,add,del,put} from './db.js';
-import {J,$,$$,fmt,num,dt,dur,esc,toast} from './ui.js';
+import {J,$,$$,fmt,num,dt,dur,esc,toast,jn,avatarImg} from './ui.js';
 import {resultado,gastosEntre} from './calc.js';
 const M=['gold','gp','cash'];
 const vazio=()=>({ini:{},fin:{},travas:{},eventos:[],updatedAt:0});let rascunho=null,fila=Promise.resolve();
@@ -20,7 +20,7 @@ const salvarAtual=a=>{const snapshot=structuredClone(a);snapshot.updatedAt=Date.
 window.addEventListener('online',()=>{const draft=lerRascunho();if(!draft)return;fila=fila.then(()=>setAtual(draft)).then(()=>toast('Rascunho sincronizado após reconexão.')).catch(e=>{console.error(e);toast('A conexão voltou, mas o rascunho ainda não sincronizou.')})});
 const cur=()=>{const a=structuredClone(rascunho??store.atual??vazio());a.ini??={};a.fin??={};a.eventos??=[];return a};
 const grupo=(k,j,l)=>`<fieldset class="balance-group" data-group="${k}.${j.id}"><legend>${l}</legend><div class="balance-fields">${M.map(m=>`<label>${m.toUpperCase()}<input type="text" inputmode="numeric" autocomplete="off" data-integer data-k="${k}.${j.id}.${m}" placeholder="0"></label>`).join('')}</div><button type="button" class="sec lock-button" data-lock="${k}.${j.id}" aria-pressed="false">Fixar valores</button><span class="lock-state mini" aria-live="polite"></span></fieldset>`;
-const avatar=j=>`<img class="player-avatar" src="assets/${j.id}-avatar.svg" alt="Avatar de ${j.nome}" loading="lazy">`;
+const avatar=j=>avatarImg(j.id);
 export function initPartida(){
  $('#aba-partida').innerHTML=`<div class="card barra"><div><b>Início:</b> <span id="p-ini">—</span> · <b>Fim:</b> <span id="p-fim">—</span></div><div class="actions"><button id="p-agora">▶ Começar sessão</button><button id="p-parei" class="sec">■ Encerrar sessão</button></div></div>
  <div class="cols">${J.map(j=>`<article class="card col player-card" style="--cj:${j.cor}"><div class="player-head">${avatar(j)}<div><h3>${j.nome}</h3><span class="mini">Saldos do jogador</span></div></div><div class="balance-pair-grid">${grupo('ini',j,'Saldo inicial')}${grupo('fin',j,'Saldo final')}</div><div class="actions"><button class="grande" data-ev="aliado" data-j="${j.id}">⚔️ Abateu aliado</button><button class="grande perigo" data-ev="suicidio" data-j="${j.id}">💥 Morte própria</button></div><p class="mini" id="ev-${j.id}"></p></article>`).join('')}</div>
@@ -29,41 +29,30 @@ export function initPartida(){
  const root=$('#aba-partida');rascunho=lerRascunho()??store.atual??vazio();
  $('#p-agora').onclick=()=>{const a=cur();if(a.inicio)return toast('A sessão já foi iniciada.');a.inicio=Date.now();delete a.fim;salvarAtual(a)};
  $('#p-parei').onclick=()=>{const a=cur();if(!a.inicio)return toast('Comece a sessão primeiro.');a.fim=Date.now();salvarAtual(a)};
-
- // Campos de saldo — ponto é obrigatório
  $$('[data-k]',root).forEach(i=>{
   i.addEventListener('input',()=>{
     const a=cur(),[k,j,m]=i.dataset.k.split('.');
-    if(a.travas?.[k]?.[j]?.locked){
-      i.value=fmt(a.travas[k][j].values?.[m]);
-      return;
-    }
+    if(a.travas?.[k]?.[j]?.locked){i.value=fmt(a.travas[k][j].values?.[m]);return;}
     i.value=i.value.replace(/[^0-9.]/g,'');
     if(k==='ini')a.origemIni=null;
     const valor=num(i.value);
     (a[k][j]??={})[m]=valor;
     salvarAtual(a);
   });
-
   i.addEventListener('blur',()=>{
     const raw=i.value.trim();
     if(raw===''){i.value='';return;}
-
     const n=num(raw);
     if(n==null){
       const onlyDigits=raw.replace(/\./g,'');
-      if(/^\d+$/.test(onlyDigits) && Number(onlyDigits)>=1000){
-        toast('Use o ponto para separar os milhares. Ex: 1.000 ou 600.000');
-      }
+      if(/^\d+$/.test(onlyDigits) && Number(onlyDigits)>=1000)toast('Use o ponto para separar os milhares. Ex: 1.000 ou 600.000');
       i.value='';
       return;
     }
     i.value=fmt(n);
   });
  });
-
  $$('[data-lock]',root).forEach(b=>b.onclick=()=>{const a=cur(),parts=b.dataset.lock.split('.'),k=parts[0],j=parts[1];a.travas??={};a.travas[k]??={};const old=a.travas[k][j];if(old?.locked){if(!confirm('Desfixar estes valores? Eles continuarão salvos, mas poderão ser editados.'))return;a.travas[k][j]={locked:false,values:old.values,unlockedAt:Date.now()}}else{const values=structuredClone(a[k]?.[j]||{});if(M.some(m=>values[m]==null))return toast('Preencha Gold, GP e Cash antes de fixar.');a.travas[k][j]={locked:true,values,lockedAt:Date.now()};a[k][j]=structuredClone(values)}salvarAtual(a);renderPartida();toast(old?.locked?'Valores desfixados.':'Valores fixados e salvos.');});
-
  $$('[data-ev]',root).forEach(b=>b.onclick=()=>{const a=cur();if(!a.inicio)return toast('Comece a sessão primeiro.');a.eventos.push({j:b.dataset.j,t:b.dataset.ev,ts:Date.now()});salvarAtual(a)});
  $('#p-undo').onclick=()=>{const a=cur();if(!a.eventos.length)return toast('Não há evento para desfazer.');a.eventos.pop();salvarAtual(a)};
  $('#p-min').onchange=e=>{const a=cur();a.minManual=num(e.target.value);salvarAtual(a)};
