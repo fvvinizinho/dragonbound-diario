@@ -1,5 +1,5 @@
 import {store,add,put,del} from './db.js';
-import {J,$,fmt,num,esc,jn,jid,campo,TIPOS,DURS,perfil,toast} from './ui.js';
+import {J,$,fmt,num,esc,jn,jid,campo,TIPOS,DURS,perfil,toast,bindIntegerInputs} from './ui.js';
 const STATUSES=['Quero comprar','Em busca','Reservado','Comprado'];
 const STATS=['Ataque','Defesa','Vida','Velocidade / Delay','Delay de item','Dig'];
 const STATS_HELP={
@@ -10,10 +10,11 @@ const STATS_HELP={
  'Delay de item':'Reduz o delay gerado ao usar itens como Dual, Dual+ e Teleport.',
  'Dig':'Aumenta o tamanho do buraco/área escavada no terreno quando seu disparo atinge o mapa.'
 };
-const camposStats=(d={})=>STATS.map((s,i)=>`<label>${s}<input name="stat${i}" type="number" step="1" value="${d[s]??''}" placeholder="0"><small class="mini stats-help">${STATS_HELP[s]}</small></label>`).join('');
+const camposStats=(d={})=>STATS.map((s,i)=>`<label>${s}<input name="stat${i}" type="text" inputmode="numeric" data-integer value="${d[s]??''}" placeholder="0"><small class="mini stats-help">${STATS_HELP[s]}</small></label>`).join('');
 const lerStats=d=>Object.fromEntries(STATS.map((s,i)=>[s,num(d['stat'+i])]).filter(([,v])=>v!=null));
 export function initDesejos(){
  $('#aba-desejos').innerHTML=`<div class="section-intro"><div><h2>Desejos & gastos</h2><p>Uma lista só: editar, acompanhar e registrar compras sem duplicar lançamentos.</p></div></div><form id="d-form" class="card form-grid">${campo('nome','Nome do item')}${campo('tipo','Categoria','select',TIPOS)}${campo('preco','Preço','number')}${campo('moeda','Moeda','select',['Gold','Cash'])}${campo('duracao','Duração','select',DURS)}${campo('status','Status','select',STATUSES)}<h3 class="stats-heading">Atributos do item (opcional)</h3>${camposStats()}${campo('prioridade','Prioridade','select',['Alta','Média','Baixa'])}${campo('quem','Quem quer','select',J.map(j=>j.nome))}<button>＋ Adicionar desejo</button></form><div class="card" id="d-lista"></div><dialog id="d-modal" class="modal"><form id="d-edit"><div class="section-intro"><h2>Editar desejo</h2><button type="button" class="sec" id="d-close">✕</button></div>${campo('nome','Nome do item')}${campo('tipo','Categoria','select',TIPOS)}<div class="form-grid">${campo('preco','Preço','number')}${campo('moeda','Moeda','select',['Gold','Cash'])}${campo('duracao','Duração','select',DURS)}${campo('status','Status','select',STATUSES)}${campo('prioridade','Prioridade','select',['Alta','Média','Baixa'])}${campo('quem','Quem quer','select',J.map(j=>j.nome))}</div><h3 class="stats-heading">Atributos do item (opcional)</h3>${camposStats()}<div class="actions"><button>Salvar alterações</button><button type="button" class="sec" id="d-cancel">Cancelar</button></div></form></dialog>`;
+ bindIntegerInputs($('#aba-desejos'));
  const f=$('#d-form'),ef=$('#d-edit'),modal=$('#d-modal');let editing=null;const sel=()=>{f.quem.value=J.find(j=>j.id===perfil())?.nome};sel();document.addEventListener('perfilchange',sel);
  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));if(!d.nome.trim())return toast('Informe o nome do item.');const data={...d,nome:d.nome.trim(),preco:num(d.preco)||0,quem:jid(d.quem),stats:lerStats(d)};try{await add('desejos',data);f.reset();sel();toast('Desejo adicionado.')}catch(err){console.error(err);toast('Não foi possível salvar.')}};
  const close=()=>{modal.close();editing=null;ef.reset()};$('#d-close').onclick=$('#d-cancel').onclick=close;
