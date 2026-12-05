@@ -1,7 +1,10 @@
 :root{--bg:#10111a;--surf:#191b28;--surf2:#202334;--txt:#f4f4fb;--mut:#a4a8bd;--line:#ffffff14;--purple:#a78bfa;--cyan:#67e8f9;--pink:#fb7185;--vini:#c084fc;--rd:#67e8f9;--bad:#fb7185;--roxo:#8058e8;--azul:#67e8f9;--r:18px;--s:.75rem;--f:'DM Sans',system-ui,sans-serif;--heading:'Space Grotesk',system-ui,sans-serif}
 [data-tema=light]{--bg:#f3f4fa;--surf:#fff;--surf2:#f7f7fc;--txt:#191a29;--mut:#666b82;--line:#1b1d2b18;--vini:#7c3aed;--rd:#087f9c;--azul:#087f9c}
-*{box-sizing:border-box}html{font-size:16px;scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#6d45b51b,transparent 38%),var(--bg);color:var(--txt);font-family:var(--f);line-height:1.55;min-height:100vh}
-h1,h2,h3{font-family:var(--heading);line-height:1.15;margin:.2em 0 .55em}h1{font-size:clamp(1.8rem,5vw,3rem)}h2{font-size:1.55rem}h3{font-size:1.12rem}p{margin:.4rem 0 1rem;color:var(--mut)}a{color:var(--azul)}
+*{box-sizing:border-box}html{font-size:16px;scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#6d45b51b,transparent 38%),var(--bg);color:var(--txt);font-family:var(--f);line-height:1.55;min-height:100vh;text-transform:uppercase;letter-spacing:.03em}
+h1,h2,h3{font-family:var(--heading);line-height:1.15;margin:.2em 0 .55em;letter-spacing:.05em}h1{font-size:clamp(1.8rem,5vw,3rem)}h2{font-size:1.55rem}h3{font-size:1.12rem}p{margin:.4rem 0 1rem;color:var(--mut)}a{color:var(--azul)}
+/* Campos de digitação ficam em caixa normal para não atrapalhar */
+input,textarea,select{text-transform:none;letter-spacing:normal}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem clamp(1rem,4vw,3rem);position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:.7rem;color:var(--txt);text-decoration:none}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#06b6d4);font-size:1.3rem}.brand b,.brand small{display:block;letter-spacing:.1em}.brand b{font:700 .9rem var(--heading)}.brand small{font-size:.62rem;color:var(--mut)}
 .ctl,.actions{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}.profile-label{display:flex;align-items:center;gap:.5rem;color:var(--mut);font-size:.8rem}.profile-label select{min-width:110px}
