@@ -1,5 +1,6 @@
 :root{--roxo:#6C4BD8;--bg:#1B1433;--surf:#2a2050;--azul:#89CFF0;--txt:#F2EEFF;--mut:#b7aedb;--vini:#A78BFA;--rd:#89CFF0;--bad:#ff7a90;--r:14px;--s:.75rem;--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 [data-tema=light]{--bg:#f5f2ff;--surf:#fff;--txt:#1B1433;--mut:#5b5380;--vini:#6C4BD8;--rd:#1d7fb0;--azul:#1d7fb0;--bad:#c4203f}
 *{box-sizing:border-box}html{font-size:16px}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f);line-height:1.5}
-h1,h2,h3{margin:.2em 0;line-height:1.2}a{color:var(--azul)}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--f);line-height:1.5;text-transform:uppercase;letter-spacing:.02em}
+h1,h2,h3{margin:.2em 0;line-height:1.2;letter-spacing:.04em}a{color:var(--azul)}
+input,textarea,select{text-transform:none;letter-spacing:normal} /* campos de digitação ficam normais */
